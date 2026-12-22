@@ -1,3 +1,5 @@
+from typing import Optional, Tuple
+
 from fastapi import APIRouter, Depends, HTTPException
 
 from app.auth import get_current_user
@@ -33,7 +35,7 @@ async def _get_campaign_by_url_or_id(conn, campaign_url: str):
     return dict(campaign) if campaign else None
 
 
-async def _get_viewer_collaborator_status(conn, campaign_id: int, viewer_id: str | None) -> tuple[bool, bool]:
+async def _get_viewer_collaborator_status(conn, campaign_id: int, viewer_id: Optional[str]) -> Tuple[bool, bool]:
     if not viewer_id:
         return False, False
 
@@ -69,7 +71,7 @@ async def _get_viewer_collaborator_status(conn, campaign_id: int, viewer_id: str
     return status == "accepted", status == "pending"
 
 
-async def _can_view_campaign(conn, campaign: dict, viewer_id: str | None) -> bool:
+async def _can_view_campaign(conn, campaign: dict, viewer_id: Optional[str]) -> bool:
     if not campaign:
         return False
 

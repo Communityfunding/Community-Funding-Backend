@@ -2,7 +2,7 @@ from datetime import timedelta
 from math import ceil
 import re
 from uuid import uuid4
-from typing import Literal
+from typing import Literal, Optional, List, Set, Tuple, Dict, Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
@@ -47,8 +47,8 @@ BANNED_WORD_PATTERNS = [
 
 class CreateCommentRequest(BaseModel):
     comment_text: str = Field(..., min_length=1, max_length=COMMENT_MAX_LENGTH)
-    parent_comment_id: int | None = None
-    reply_to_comment_id: int | None = None
+    parent_comment_id: Optional[int] = None
+    reply_to_comment_id: Optional[int] = None
 
 
 class UpdateCommentRequest(BaseModel):
@@ -56,20 +56,20 @@ class UpdateCommentRequest(BaseModel):
 
 
 class ReportCommentRequest(BaseModel):
-    reason: str | None = Field(default=None, max_length=100)
-    notes: str | None = Field(default=None, max_length=2000)
+    reason: Optional[str] = Field(default=None, max_length=100)
+    notes: Optional[str] = Field(default=None, max_length=2000)
 
 
 class ReportCampaignRequest(BaseModel):
-    reason: str | None = Field(default=None, max_length=100)
-    notes: str | None = Field(default=None, max_length=2000)
+    reason: Optional[str] = Field(default=None, max_length=100)
+    notes: Optional[str] = Field(default=None, max_length=2000)
 
 
 class EditRewardRequest(BaseModel):
     title: str = Field(..., min_length=1, max_length=255)
-    description: str | None = None
+    description: Optional[str] = None
     required_amount_cents: int = Field(..., ge=1)
-    limit_total: int | None = Field(default=None, ge=1)
+    limit_total: Optional[int] = Field(default=None, ge=1)
     display_order: int = Field(default=0, ge=0)
 
 
@@ -90,16 +90,16 @@ class EditPhotoRequest(BaseModel):
 class EditCampaignRequest(BaseModel):
     title: str = Field(..., min_length=1, max_length=255)
     description_html: str = Field(..., min_length=1)
-    category: str | None = None
-    location: str | None = None
+    category: Optional[str] = None
+    location: Optional[str] = None
     funding_goal_cents: int = Field(..., ge=1)
-    duration_days: int | None = Field(default=None, ge=1, le=MAX_DURATION_DAYS)
-    rewards: list[EditRewardRequest] = Field(default_factory=list)
-    faqs: list[EditFaqRequest] = Field(default_factory=list)
-    photos: list[EditPhotoRequest] = Field(default_factory=list)
+    duration_days: Optional[int] = Field(default=None, ge=1, le=MAX_DURATION_DAYS)
+    rewards: List[EditRewardRequest] = Field(default_factory=list)
+    faqs: List[EditFaqRequest] = Field(default_factory=list)
+    photos: List[EditPhotoRequest] = Field(default_factory=list)
 
 
-async def _get_campaign_collaborators(conn, campaign_id: int) -> list[dict]:
+async def _get_campaign_collaborators(conn, campaign_id: int) -> List[Dict]:
     collaborators = await conn.fetch(
         """
         SELECT
@@ -165,7 +165,7 @@ async def _get_campaign_by_url_or_id(campaign_url: str):
         return dict(campaign) if campaign else None
 
 
-async def _get_friend_ids_for_user(conn, viewer_id: str | None) -> set[str]:
+async def _get_friend_ids_for_user(conn, viewer_id: Optional[str]) -> Set[str]:
     if not viewer_id:
         return set()
 
@@ -184,7 +184,7 @@ async def _get_friend_ids_for_user(conn, viewer_id: str | None) -> set[str]:
     return {row["friend_id"] for row in rows}
 
 
-async def _get_viewer_collaborator_status(conn, campaign_id: int, viewer_id: str | None) -> tuple[bool, bool]:
+async def _get_viewer_collaborator_status(conn, campaign_id: int, viewer_id: Optional[str]) -> Tuple[bool, bool]:
     if not viewer_id:
         return False, False
 
@@ -219,7 +219,7 @@ async def _get_viewer_collaborator_status(conn, campaign_id: int, viewer_id: str
     status = (invite["status"] or "").lower()
     return status == "accepted", status == "pending"
 
-async def _get_viewer_saved_status(conn, campaign_id: int, viewer_id: str | None) -> bool:
+async def _get_viewer_saved_status(conn, campaign_id: int, viewer_id: Optional[str]) -> bool:
     if not viewer_id:
         return False
 
@@ -275,7 +275,7 @@ def _contains_foul_language(text: str) -> bool:
     return any(re.search(pattern, normalized, flags=re.IGNORECASE) for pattern in BANNED_WORD_PATTERNS)
 
 
-def _validate_campaign_edit_payload(payload: EditCampaignRequest, existing_campaign: dict | None = None) -> None:
+def _validate_campaign_edit_payload(payload: EditCampaignRequest, existing_campaign: Optional[Dict] = None) -> None:
     title = payload.title.strip()
     description_html = payload.description_html.strip()
     category = (payload.category or "").strip()
@@ -342,11 +342,11 @@ def _parent_order_sql(sort_by: str) -> str:
 
 
 def _decorate_comment(
-    comment: dict,
-    viewer_id: str | None,
-    friend_ids: set[str],
+    comment: Dict,
+    viewer_id: Optional[str],
+    friend_ids: Set[str],
     campaign_owner_id: str,
-    collaborator_ids: set[str],
+    collaborator_ids: Set[str],
 ):
     comment["is_you"] = bool(viewer_id and comment["creator_id"] == viewer_id)
     comment["is_friend"] = bool(comment["creator_id"] in friend_ids) if viewer_id else False
@@ -371,11 +371,11 @@ def _decorate_comment(
 async def _fetch_comment_payload(
     conn,
     comment_id: int,
-    viewer_id: str | None,
+    viewer_id: Optional[str],
     campaign_owner_id: str,
-    friend_ids: set[str],
-    collaborator_ids: set[str],
-) -> dict:
+    friend_ids: Set[str],
+    collaborator_ids: Set[str],
+) -> Dict:
     row = await conn.fetchrow(
         """
         SELECT
@@ -434,7 +434,7 @@ async def get_campaign_page(
     campaign_url: str,
     page: int = Query(1, ge=1),
     sort_by: Literal["newest", "oldest", "most_liked"] = Query("newest"),
-    current_user: User | None = Depends(get_optional_user),
+    current_user: Optional[User] = Depends(get_optional_user),
 ):
     campaign = await _get_campaign_by_url_or_id(campaign_url)
     if not campaign:
@@ -628,7 +628,7 @@ async def get_campaign_page(
         ]
 
         comment_ids = [c["comment_id"] for c in parent_comments]
-        replies_by_parent: dict[int, list[dict]] = {}
+        replies_by_parent: Dict[int, List[Dict]] = {}
         reply_counts_by_parent: dict[int, int] = {}
 
         if comment_ids:
@@ -749,7 +749,7 @@ async def get_campaign_page(
 async def get_comment_replies(
     campaign_url: str,
     comment_id: int,
-    current_user: User | None = Depends(get_optional_user),
+    current_user: Optional[User] = Depends(get_optional_user),
 ):
     campaign = await _get_campaign_by_url_or_id(campaign_url)
     if not campaign:

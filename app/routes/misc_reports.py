@@ -1,3 +1,4 @@
+from typing import Optional
 from urllib.parse import urlparse
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -13,10 +14,10 @@ router = APIRouter(prefix="/api/misc-reports", tags=["misc-reports"])
 class CreateMiscReportRequest(BaseModel):
     report_description: str
     report_reason: str
-    reported_content_url: str | None = None
+    reported_content_url: Optional[str] = None
 
 
-def _is_valid_optional_url(value: str | None) -> bool:
+def _is_valid_optional_url(value: Optional[str]) -> bool:
     if not value:
         return True
 

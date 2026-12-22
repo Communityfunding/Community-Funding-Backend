@@ -24,6 +24,7 @@ from fastapi import APIRouter, HTTPException, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import text
 from pydantic import BaseModel
+from typing import Optional
 from app.database import get_db
 from app.site_admin_auth import authenticated_site_admin_id, guard_site_admin_routes
 
@@ -53,11 +54,11 @@ async def _verify_admin(admin_id: int, db: AsyncSession):
 
 
 # Cached once per process after first check — avoids running to_regclass every action
-_activity_log_exists: bool | None = None
+_activity_log_exists: Optional[bool] = None
 
 
-async def _log(db: AsyncSession, admin_id: int, action: str, target_type: str | None = None,
-               target_id: str | None = None, details: str | None = None):
+async def _log(db: AsyncSession, admin_id: int, action: str, target_type: Optional[str] = None,
+               target_id: Optional[str] = None, details: Optional[str] = None):
     """Record changes atomically; unavailable audit logging must block the action."""
     try:
         await db.execute(text("""
@@ -816,7 +817,7 @@ async def list_activity(admin_id: int, limit: int = 100,
 
 class BanAction(BaseModel):
     ban_type: str  # 'warning' | 'soft_ban' | 'full_ban'
-    reason: str | None = None
+    reason: Optional[str] = None
 
 
 class RejectCampaign(BaseModel):
@@ -1015,10 +1016,10 @@ async def check_comment_permission(creator_id: str, db: AsyncSession = Depends(g
 
 # ─── Tier 2.5: Report admin actions ────────────────────────────────────
 
-async def _notify_creator(db, recipient_creator_id: str, actor_id: str | None,
+async def _notify_creator(db, recipient_creator_id: str, actor_id: Optional[str],
                           n_type: str, source_key: str, title: str,
-                          body: str, link_url: str | None = None,
-                          campaign_id: int | None = None):
+                          body: str, link_url: Optional[str] = None,
+                          campaign_id: Optional[int] = None):
     """
     Insert a row into the existing cf-db notifications table.
     Uses ON CONFLICT (recipient_creator_id, source_type, source_key) DO NOTHING

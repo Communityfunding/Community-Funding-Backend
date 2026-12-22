@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import os
-from typing import Optional, Any
+from typing import Optional, Any, List, Dict
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import text
 from cryptography.fernet import Fernet, InvalidToken
@@ -41,21 +41,21 @@ async def finalize_campaign_submission(
     *,
     db: AsyncSession,
     creator_id: str,                    # MUST exist in public.creators(creator_id)
-    title: str | None,
-    url: str | None = None,             # maps to campaigns.url (unique)
-    description: str | None = None,
-    category: str | None = None,
-    location: str | None = None,        # maps to campaigns."location"
-    funding_goal_cents: int | None = None,
-    duration_days: int | None = None,
+    title: Optional[str],
+    url: Optional[str] = None,             # maps to campaigns.url (unique)
+    description: Optional[str] = None,
+    category: Optional[str] = None,
+    location: Optional[str] = None,        # maps to campaigns."location"
+    funding_goal_cents: Optional[int] = None,
+    duration_days: Optional[int] = None,
     end_date=None,                      # datetime | None (timestamptz)
     status: str = "draft",              # "draft" or "review"
 
-    rewards: list[dict[str, Any]] | None = None,
-    faqs: list[dict[str, Any]] | None = None,
+    rewards: Optional[List[Dict[str, Any]]] = None,
+    faqs: Optional[List[Dict[str, Any]]] = None,
 
     # Bank details (encrypt before insert)
-    bank: dict[str, Any] | None = None, # {account_type, account_holder_name, routing_number, account_number}
+    bank: Optional[Dict[str, Any]] = None, # {account_type, account_holder_name, routing_number, account_number}
 ) -> int:
     """
     Writes to:

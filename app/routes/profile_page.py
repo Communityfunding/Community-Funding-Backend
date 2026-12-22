@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 from fastapi import APIRouter, Depends, HTTPException
+from typing import Optional
+
 from pydantic import BaseModel, Field
 
 from app.auth import get_current_user, get_optional_user
@@ -11,15 +13,15 @@ router = APIRouter(prefix="/api/profile-page", tags=["profile-page"])
 
 
 class ReportProfileRequest(BaseModel):
-    reason: str | None = Field(default=None, max_length=100)
-    notes: str | None = Field(default=None, max_length=2000)
+    reason: Optional[str] = Field(default=None, max_length=100)
+    notes: Optional[str] = Field(default=None, max_length=2000)
 
 
 class UpdatePinnedCampaignRequest(BaseModel):
-    campaign_id: int | None = None
+    campaign_id: Optional[int] = None
 
 
-async def _get_creator_profile(conn, creator_id_or_username: str) -> dict | None:
+async def _get_creator_profile(conn, creator_id_or_username: str) -> Optional[dict]:
     creator = await conn.fetchrow(
         """
         SELECT
@@ -45,7 +47,7 @@ async def _get_creator_profile(conn, creator_id_or_username: str) -> dict | None
 
 
 @router.get("/{creator_id_or_username}")
-async def get_profile_page(creator_id_or_username: str, current_user: User | None = Depends(get_optional_user)):
+async def get_profile_page(creator_id_or_username: str, current_user: Optional[User] = Depends(get_optional_user)):
     pool = await get_pool()
 
     async with pool.acquire() as conn:

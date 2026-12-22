@@ -67,6 +67,9 @@ class UserResponse(BaseModel):
     state: Optional[str] = None
     time_zone: Optional[str] = None
     website: Optional[str] = None
+    avatar_url: Optional[str] = None
+    email_verified: Optional[bool] = None
+    stripe_connect_onboarded: Optional[bool] = None
     created_at: Optional[datetime] = None
 
     model_config = {"from_attributes": True}

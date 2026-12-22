@@ -287,7 +287,7 @@ async def get_featured(db: AsyncSession = Depends(get_db)):
 
 
 @router.get("/check-slug")
-async def check_slug(slug: str, campaign_id: int | None = None, db: AsyncSession = Depends(get_db)):
+async def check_slug(slug: str, campaign_id: Optional[int] = None, db: AsyncSession = Depends(get_db)):
     """
     Check if a vanity slug is available.
     Pass campaign_id to exclude the current campaign (so a draft can keep its own slug).
@@ -444,7 +444,7 @@ async def my_drafts(user: User = Depends(get_current_user)):
 
 
 class CollaboratorInviteActionRequest(BaseModel):
-    action: str | None = None
+    action: Optional[str] = None
 
 
 @router.get("/invites/received")

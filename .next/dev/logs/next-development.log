@@ -1,1 +1,4 @@
-[00:00:01.616] Server  LOG     ✓ Ready in 1470ms
+{"timestamp":"00:00:02.970","source":"Server","level":"LOG","message":""}
+{"timestamp":"00:00:02.971","source":"Server","level":"LOG","message":"✓ Generated AGENTS.md for AI agents. Set `agentRules: false` in next.config to disable."}
+{"timestamp":"00:00:02.971","source":"Server","level":"LOG","message":"✓ Generated upgrade instructions in AGENTS.md. Set `experimental.agentUpgrade: false` in next.config to disable."}
+{"timestamp":"03:07:07.555","source":"Server","level":"LOG","message":"  Reload env: .env"}

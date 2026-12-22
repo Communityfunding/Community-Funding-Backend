@@ -90,6 +90,8 @@ class User(Base):
     avatar_url = Column(Text, nullable=True)
     website = Column(String(500), nullable=True)
     hashed_password = Column(String(255), nullable=True)
+    email_verified = Column(Boolean, default=False)
+    stripe_connect_onboarded = Column(Boolean, default=False)
     phone_number = Column(String(50), nullable=True)
     address = Column(String(500), nullable=True)
     state = Column(String(100), nullable=True)

@@ -2,6 +2,8 @@
 Community Fundings — FastAPI Backend
 Full crowdfunding platform with Stripe + PostgreSQL RDS
 """
+from __future__ import annotations
+
 import os
 from pathlib import Path
 

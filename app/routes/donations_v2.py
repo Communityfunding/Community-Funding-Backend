@@ -59,7 +59,7 @@ class CheckoutBody(BaseModel):
     message: Optional[str] = None
     success_url: Optional[str] = None
     cancel_url: Optional[str] = None
-    donor_clerk_id: str | None = None  # v100_signin_required
+    donor_clerk_id: Optional[str] = None  # v100_signin_required
 
 
 # ─── POST /create-checkout-session ────────────────────────────────────

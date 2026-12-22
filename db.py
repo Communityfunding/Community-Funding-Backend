@@ -2,6 +2,7 @@
 Minimal database layer for campaign APIs.
 Uses asyncpg only (no SQLAlchemy startup dependency).
 """
+from __future__ import annotations
 
 import os
 import re

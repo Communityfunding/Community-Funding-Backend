@@ -44,14 +44,14 @@ def _normalize_for_profanity_check(value: str) -> str:
     return re.sub(r"\s+", " ", re.sub(r"[^a-zA-Z0-9\s]", " ", value.lower())).strip()
 
 
-def _contains_foul_language(value: str | None) -> bool:
+def _contains_foul_language(value: Optional[str]) -> bool:
     if not value:
         return False
     normalized = _normalize_for_profanity_check(value)
     return any(re.search(pattern, normalized, flags=re.IGNORECASE) for pattern in BANNED_WORD_PATTERNS)
 
 
-def _validate_profile_text_field(value: str | None, field_label: str) -> str | None:
+def _validate_profile_text_field(value: Optional[str], field_label: str) -> Optional[str]:
     if value is None:
         return None
     cleaned = value.strip()
@@ -60,7 +60,7 @@ def _validate_profile_text_field(value: str | None, field_label: str) -> str | N
     return cleaned
 
 
-def _normalize_website(value: str | None) -> str | None:
+def _normalize_website(value: Optional[str]) -> Optional[str]:
     if value is None:
         return None
     cleaned = value.strip().lower()

@@ -1,6 +1,7 @@
 """
 US state name ↔ abbreviation mapping for location filter expansion.
 """
+from typing import Optional, Tuple, List
 
 US_STATE_NAME_TO_ABBR = {
     "alabama": "AL", "alaska": "AK", "arizona": "AZ", "arkansas": "AR",
@@ -23,7 +24,7 @@ US_STATE_NAME_TO_ABBR = {
 US_STATE_ABBR_TO_NAME = {v: k for k, v in US_STATE_NAME_TO_ABBR.items()}
 
 
-def expand_state(value: str) -> tuple[str | None, str | None]:
+def expand_state(value: str) -> Tuple[Optional[str], Optional[str]]:
     """
     If `value` matches a US state (full name or 2-letter abbreviation),
     return (full_name_lowercase, abbreviation). Otherwise (None, None).
@@ -52,7 +53,7 @@ def all_state_abbr_regex() -> str:
     return r"\y(" + "|".join(US_STATE_NAME_TO_ABBR.values()) + r")\y"
 
 
-def all_state_ilike_patterns() -> list[str]:
+def all_state_ilike_patterns() -> List[str]:
     """ILIKE patterns matching any full US state name, plus common USA aliases."""
     patterns = [f"%{name}%" for name in US_STATE_NAME_TO_ABBR.keys()]
     patterns += ["%usa%", "%united states%", "%america%"]
