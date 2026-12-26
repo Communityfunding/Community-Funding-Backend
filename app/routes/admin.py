@@ -12,7 +12,7 @@ from app.database import get_db
 from app.auth import require_admin
 from app.models.models import (
     Campaign, CampaignStatus, User, Donation, DonationStatus,
-    Report, ReportStatus, ReportReason, Comment, RefundRequest, RefundStatus,
+    Report, ReportStatus, ReportReason, Comment, Refund, RefundStatus,
 )
 from app.models.schemas import CampaignResponse, ReportResponse
 
@@ -42,7 +42,7 @@ async def admin_stats(
         select(sqlfunc.count(Report.id)).where(Report.status == ReportStatus.OPEN)
     )).scalar() or 0
     pending_refunds = (await db.execute(
-        select(sqlfunc.count(RefundRequest.id)).where(RefundRequest.status == RefundStatus.REQUESTED)
+        select(sqlfunc.count(Refund.refund_id)).where(Refund.status == RefundStatus.REQUESTED.value)
     )).scalar() or 0
 
     return {
@@ -180,15 +180,15 @@ async def pending_refunds(
     db: AsyncSession = Depends(get_db),
 ):
     result = await db.execute(
-        select(RefundRequest).where(RefundRequest.status == RefundStatus.REQUESTED)
-        .order_by(RefundRequest.created_at.asc())
+        select(Refund).where(Refund.status == RefundStatus.REQUESTED.value)
+        .order_by(Refund.time_initiated.asc())
     )
     return [
         {
-            "id": r.id, "donation_id": r.donation_id,
-            "reason": r.reason,
+            "id": r.refund_id, "donation_id": r.donation_id,
+            "payment_id": r.payment_id,
             "amount": float(r.amount) if r.amount else None,
-            "created_at": str(r.created_at),
+            "created_at": str(r.time_initiated),
         }
         for r in result.scalars().all()
     ]

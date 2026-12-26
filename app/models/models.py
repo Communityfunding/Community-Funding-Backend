@@ -143,13 +143,13 @@ class Campaign(Base):
 class Donation(Base):
     __tablename__ = "donations"
 
-    id = Column(String(50), primary_key=True, default=generate_uuid)
+    id = Column("donation_id", BigInteger, primary_key=True, autoincrement=True)
     campaign_id = Column(Integer, ForeignKey("campaigns.campaign_id"), nullable=False)
-    donor_id = Column(String(50), ForeignKey("creators.creator_id"), nullable=True)
+    donor_id = Column("donor_creator_id", String(50), ForeignKey("creators.creator_id"), nullable=True)
     donor_name = Column(String(255), default="Anonymous")
     donor_email = Column(String(255), nullable=True)
     is_anonymous = Column(Boolean, default=False)
-    message = Column(Text, nullable=True)  # message left with donation
+    message = Column(Text, nullable=True)
 
     # Money
     amount = Column(Numeric(12, 2), nullable=False)
@@ -171,17 +171,17 @@ class Donation(Base):
         Enum(DonationStatus), default=DonationStatus.PENDING, nullable=False, index=True
     )
 
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    created_at = Column("time_created", DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
     # Relationships
     campaign = relationship("Campaign")
     donor = relationship("User")
-    refund_requests = relationship("RefundRequest", back_populates="donation")
+    refunds = relationship("Refund", back_populates="donation")
 
     __table_args__ = (
         Index("idx_donations_campaign_status", "campaign_id", "status"),
-        Index("idx_donations_donor", "donor_id"),
+        Index("idx_donations_donor", "donor_creator_id"),
     )
 
 
@@ -189,22 +189,18 @@ class Donation(Base):
 # Refund Requests
 # ════════════════════════════════════════════════════════════════════════════
 
-class RefundRequest(Base):
-    __tablename__ = "refund_requests"
+class Refund(Base):
+    __tablename__ = "refunds"
 
-    id = Column(String(50), primary_key=True, default=generate_uuid)
-    donation_id = Column(String(50), ForeignKey("donations.id"), nullable=False)
-    requester_id = Column(String(50), ForeignKey("creators.creator_id"), nullable=False)
-    reason = Column(Text, nullable=False)
-    amount = Column(Numeric(12, 2), nullable=True)  # null = full refund
-    status = Column(Enum(RefundStatus), default=RefundStatus.REQUESTED, nullable=False)
-    admin_notes = Column(Text, nullable=True)
-    stripe_refund_id = Column(String(255), nullable=True)
+    refund_id = Column(BigInteger, primary_key=True, autoincrement=True)
+    donation_id = Column(BigInteger, ForeignKey("donations.donation_id"), nullable=False)
+    payment_id = Column(BigInteger, nullable=False)
+    amount = Column(Numeric(12, 2), nullable=False)
+    status = Column(String(50), nullable=False)
+    time_initiated = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    time_paid = Column(DateTime(timezone=True), nullable=True)
 
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    resolved_at = Column(DateTime(timezone=True), nullable=True)
-
-    donation = relationship("Donation", back_populates="refund_requests")
+    donation = relationship("Donation", back_populates="refunds")
 
 
 # ════════════════════════════════════════════════════════════════════════════
